@@ -4,6 +4,7 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.sql.SQLOutput;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
@@ -188,8 +189,93 @@ public class Main {
 
 
 
+        Class<?> kalsaSamochod = Samochod.class;
+        String modKlasyS = "";
+        if(Modifier.isPublic(kalsaSamochod.getModifiers())){
+            modKlasyS = "public ";
+        }
+        System.out.println(modKlasyS + "class " + kalsaSamochod.getSimpleName() + " {");
 
+        Field[] polaS = kalsaSamochod.getDeclaredFields();
+        // For dla pól
+        for(Field pole : polaS){
+            int modPole = pole.getModifiers();
+            String modyfikator = "";
+            if (Modifier.isPublic(modPole)){
+                modyfikator += "public ";
+            }
+            if (Modifier.isPrivate(modPole)){
+                modyfikator += "private ";
+            }
+            if (Modifier.isProtected(modPole)){
+                modyfikator += "protected ";
+            }
+            if (Modifier.isStatic(modPole)){
+                modyfikator += "static ";
+            }
+            if (Modifier.isFinal(modPole)){
+                modyfikator += "final ";
+            }
+
+            System.out.println( modyfikator + pole.getType().getSimpleName() + " " +pole.getName() + ";");
+        }
+
+        //Pusty konstruktor
+        System.out.println(kalsaSamochod.getSimpleName() + "()" +"{}");
+
+        //Konstruktor kanoniczny
+        String budArg = "";
+        int i = 0;
+        for(Field pole : polaS){
+            i++;
+            String typ = pole.getType().getSimpleName();
+            budArg += typ + " " + pole.getName();
+            if(i < polaS.length){
+                budArg += ", ";
+            }
+        }
+        System.out.println(klasa.getSimpleName() + "(" + budArg + ")"+ "{");
+
+        for(Field pole : polaS){
+            System.out.println("this." + pole.getName() + " = " + pole.getName() + ";");
+        }
+        System.out.println("}");
+
+        //Gettery
+        for(Field pole : polaS){
+            String nazwa = pole.getName();
+            System.out.println("public " + pole.getType().getSimpleName() + " get" + Character.toUpperCase(nazwa.charAt(0)) + nazwa.substring(1) + "(){");
+            System.out.println("return this." + nazwa +";");
+            System.out.println("}");
+            System.out.println();
+        }
+        //Settery
+        for (Field pole : polaS){
+            String nazwa = pole.getName();
+            System.out.println("public void " + "set" + Character.toUpperCase(nazwa.charAt(0)) + nazwa.substring(1) + "(" + pole.getType().getSimpleName() + " "+ nazwa + ")" + "{");
+            System.out.println("this." + nazwa + " = " + nazwa +  ";");
+            System.out.println("}");
+            System.out.println();
+        }
+
+        //toString
+        System.out.println("@Override");
+        System.out.println("poblic String toString(){");
+        String strBud = "";
+        i = 0;
+        for(Field pole : polaS){
+            i++;
+            String nazwa = pole.getName();
+            strBud += " \"" + nazwa + " = \" + " + nazwa;
+            if(i == polaS.length){
+                strBud += ";";
+            }
+        }
+        System.out.println("return" +  strBud);
+        System.out.println("}");
     }
+
+
 
 
 
